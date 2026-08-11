@@ -13,6 +13,17 @@ export type Note = {
   note: string
 }
 
+// Paginated response returned by GET /notes.
+export type PaginatedNotes = {
+  notes: Note[]
+  totalPages: number
+  currentPage: number
+  totalNotes: number
+}
+
+// Fixed number of notes per page.
+export const NOTES_PER_PAGE = 50
+
 function url(path: string) {
   return `${API_BASE}${path}`
 }
@@ -35,12 +46,21 @@ function mapDbToUI(item: any): Note {
   }
 }
 
-// GET /notes -> Note[]
-export async function fetchNotes(): Promise<Note[]> {
-  const res = await fetch(url("/notes"))
+// GET /notes?page=1&limit=50 -> { notes, totalPages, currentPage, totalNotes }
+export async function fetchNotes(page = 1): Promise<PaginatedNotes> {
+  const res = await fetch(url(`/notes?page=${page}&limit=${NOTES_PER_PAGE}`))
   if (!res.ok) throw new Error(`Failed to load notes (${res.status})`)
   const data = await parseJson(res)
-  return Array.isArray(data) ? data.map(mapDbToUI) : []
+
+  const rawNotes = Array.isArray(data?.notes) ? data.notes : []
+  const notes = rawNotes.map(mapDbToUI)
+
+  return {
+    notes,
+    totalPages: typeof data?.totalPages === "number" ? data.totalPages : 1,
+    currentPage: typeof data?.currentPage === "number" ? data.currentPage : page,
+    totalNotes: typeof data?.totalNotes === "number" ? data.totalNotes : notes.length,
+  }
 }
 
 // POST /write  body: { note: string }
