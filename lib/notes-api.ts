@@ -142,13 +142,14 @@ export async function fetchNotes(page = 1): Promise<NotesPage> {
   }
 }
 
-// POST /write  body: { note: string }
+// POST /notes (Changed from /write)
 export async function createNote(noteText: string): Promise<Note> {
-  const res = await fetch(url("/write"), {
+  const res = await fetch(url("/notes"), {
     ...withCredentials,
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ note: noteText }),
+    // Backend expects 'title' and 'content', so we map them here:
+    body: JSON.stringify({ title: "New Note", content: noteText }), 
   })
   if (!res.ok) throw new Error(`Failed to save note (${res.status})`)
   const data = await parseJson(res)
@@ -161,7 +162,7 @@ export async function updateNote(id: Note["id"], noteText: string): Promise<Note
     ...withCredentials,
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ note: noteText }),
+    body: JSON.stringify({ title: "Updated Note", content: noteText }),
   })
   if (!res.ok) throw new Error(`Failed to update note (${res.status})`)
   const data = await parseJson(res)

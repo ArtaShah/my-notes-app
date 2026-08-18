@@ -108,8 +108,7 @@ export function AuthScreen() {
               {mode === "login" ? "Sign in" : "Create account"}
             </Button>
           </form>
-
-          <div className="my-5 flex items-center gap-3" aria-hidden="true">
+            <div className="my-5 flex items-center gap-3" aria-hidden="true">
             <span className="h-px flex-1 bg-border" />
             <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
               Or

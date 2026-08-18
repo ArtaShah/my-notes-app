@@ -23,7 +23,7 @@ export function NotesView() {
   const [currentPage, setCurrentPage] = useState(1)
 
   // SWR is keyed by page so each page is cached and revalidated independently.
-  const {
+const {
     data,
     error,
     isLoading,
@@ -31,6 +31,7 @@ export function NotesView() {
     mutate,
   } = useSWR<NotesPage>(["notes", currentPage], () => fetchNotes(currentPage), {
     keepPreviousData: true,
+    revalidateOnFocus: false, // Disables updating when you click the browser tab
   })
 
   const notes = data?.notes ?? []
